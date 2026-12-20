@@ -36,7 +36,7 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -45,36 +45,102 @@
       align-items: center;
       box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
-    header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.2px; }
-    header .sub { font-size: 0.78rem; opacity: 0.85; }
-    main { max-width: 640px; margin: 0 auto; padding: 14px; }
+    header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.2px; }
+    header .sub { font-size: 0.76rem; opacity: 0.85; margin-top: 1px; }
+    main { max-width: 640px; margin: 0 auto; padding: 12px; }
     .view { display: none; }
     .view.active { display: block; }
     .card {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
       border: 1px solid var(--border);
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
     .card h2 {
-      margin: 0 0 10px 0;
-      font-size: 0.95rem;
+      margin: 0 0 9px 0;
+      font-size: 0.92rem;
       color: var(--primary);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
+    .graph-card { padding: 11px 12px 12px; }
+    .graph-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .graph-title { font-size: 0.86rem; font-weight: 800; color: var(--primary); }
+    .graph-legend {
+      display: flex;
+      gap: 8px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .dot-leg { display: inline-flex; align-items: center; gap: 3px; }
+    .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    .chart-wrap { width: 100%; overflow: hidden; }
+    svg.chart { width: 100%; height: auto; display: block; }
+
+    /* Conversion progress bar inside graph card */
+    .conv-bar-wrap { margin-top: 8px; }
+    .conv-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .conv-bar-labels strong { color: var(--text); }
+    .conv-track {
+      position: relative;
+      height: 10px;
+      background: #eaeeea;
+      border-radius: 999px;
+      overflow: visible;
+    }
+    .conv-fill-proj {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: #95d5b2;
+      border-radius: 999px;
+      transition: width 0.2s;
+    }
+    .conv-fill-act {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.2s;
+    }
+    .conv-target-tick {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2.5px;
+      background: var(--accent);
+      border-radius: 2px;
+      transform: translateX(-50%);
+    }
+
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, select, textarea {
       width: 100%;
-      padding: 10px;
+      padding: 9px 10px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       background: #fafafa;
       color: var(--text);
       font-family: inherit;
@@ -84,7 +150,7 @@
       border-color: var(--primary);
       background: #fff;
     }
-    input[type="range"] { padding: 0; accent-color: var(--primary); height: 28px; }
+    input[type="range"] { padding: 0; accent-color: var(--primary); height: 26px; }
     .btn {
       display: inline-flex;
       justify-content: center;
@@ -92,8 +158,8 @@
       gap: 6px;
       border: none;
       border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 0.95rem;
+      padding: 11px 15px;
+      font-size: 0.93rem;
       font-weight: 700;
       cursor: pointer;
       width: 100%;
@@ -103,13 +169,14 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
-    .btn-sm { padding: 7px 11px; font-size: 0.82rem; width: auto; border-radius: 8px; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; width: auto; border-radius: 8px; }
     .pill {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
+      white-space: nowrap;
     }
     .pill-ok { background: var(--ok-bg); color: var(--ok-fg); }
     .pill-warn { background: var(--warn-bg); color: var(--warn-fg); }
@@ -118,32 +185,32 @@
       background: #f8f9f8;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 8px;
+      padding: 8px 6px;
       text-align: center;
     }
-    .kpi .val { font-size: 1.18rem; font-weight: 800; color: var(--primary); }
-    .kpi .lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .kpi .val { font-size: 1.12rem; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .kpi .lbl { font-size: 0.69rem; color: var(--muted); margin-top: 2px; }
     .timeline { list-style: none; padding: 0; margin: 0; }
     .timeline li {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 0;
+      padding: 8px 0;
       border-bottom: 1px dashed var(--border);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     .timeline li:last-child { border-bottom: none; }
-    .t-time { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); min-width: 54px; }
+    .t-time { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); min-width: 52px; }
     .t-label { flex: 1; padding: 0 8px; }
-    .t-meta { font-size: 0.78rem; color: var(--muted); text-align: right; }
+    .t-meta { font-size: 0.76rem; color: var(--muted); text-align: right; }
     .banner {
       border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
+      padding: 11px 12px;
+      margin-bottom: 11px;
+      font-size: 0.86rem;
       line-height: 1.4;
     }
-    .banner strong { display: block; margin-bottom: 3px; font-size: 0.92rem; }
+    .banner strong { display: block; margin-bottom: 2px; font-size: 0.9rem; }
     .banner-ok { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid #b7e1c2; }
     .banner-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid #f7d6a1; }
     .banner-hot { background: var(--hot-bg); color: var(--hot-fg); border: 1px solid #f3b7b2; }
@@ -154,7 +221,7 @@
       align-items: end;
     }
     .readings-list {
-      max-height: 190px;
+      max-height: 185px;
       overflow-y: auto;
       margin-top: 10px;
       border-top: 1px solid var(--border);
@@ -165,7 +232,7 @@
       align-items: center;
       padding: 7px 2px;
       border-bottom: 1px solid #f0f0f0;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-variant-numeric: tabular-nums;
     }
     .del-btn {
@@ -176,8 +243,6 @@
       cursor: pointer;
       padding: 2px 8px;
     }
-    .chart-wrap { width: 100%; overflow: hidden; }
-    svg.chart { width: 100%; height: auto; display: block; }
     .phase-edit {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -185,9 +250,9 @@
       align-items: center;
       padding: 6px 0;
       border-bottom: 1px dashed var(--border);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
-    .phase-edit input[type="time"] { width: 112px; padding: 6px 8px; font-size: 0.88rem; }
+    .phase-edit input[type="time"] { width: 112px; padding: 6px 8px; font-size: 0.86rem; }
     .phase-edit:last-child { border-bottom: none; }
     .bottom-nav {
       position: fixed;
@@ -215,24 +280,24 @@
       cursor: pointer;
     }
     .nav-btn.active { color: var(--primary); }
-    .nav-icon { font-size: 1.2rem; line-height: 1; }
+    .nav-icon { font-size: 1.18rem; line-height: 1; }
     .mouthfeel-box {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-top: 4px;
-      padding: 6px 10px;
+      padding: 6px 9px;
       background: #f8f9f8;
       border-radius: 8px;
     }
     .history-item {
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
     .history-item:last-child { border-bottom: none; }
     details summary {
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
       color: var(--primary);
       padding: 4px 0;
@@ -245,15 +310,40 @@
       <h1>Aga Roast Kinetics</h1>
       <div class="sub" id="hdrStatus">Collagen Hydrolysis Planner</div>
     </div>
-    <span class="pill pill-ok" id="hdrBadge">Ready</span>
+    <span class="pill pill-ok" id="hdrBadge">Plan Mode</span>
   </header>
 
   <main>
-    <!-- ===================== VIEW 1: PLANNER ===================== -->
+    <!-- ===================== FIRST-CLASS TOP GRAPH (Plan & Live) ===================== -->
+    <section id="graphCard" class="card graph-card">
+      <div class="graph-hdr">
+        <span class="graph-title" id="graphTitle">Projected Curve</span>
+        <div class="graph-legend" id="graphLegend">
+          <span class="dot-leg"><span class="swatch" style="background:#1b4332;"></span>Proj</span>
+          <span class="dot-leg" id="legActual" style="display:none;"><span class="swatch" style="background:#c86d2d;"></span>Actual</span>
+          <span class="dot-leg"><span class="swatch" style="background:rgba(200,109,45,0.28);"></span>Top</span>
+          <span class="dot-leg"><span class="swatch" style="background:rgba(27,67,50,0.16);"></span>Lower</span>
+        </div>
+      </div>
+      <div class="chart-wrap" id="topChartWrap"></div>
+      <div class="conv-bar-wrap">
+        <div class="conv-bar-labels">
+          <span id="convBarLeft">Conversion</span>
+          <span id="convBarRight">Target: 55%</span>
+        </div>
+        <div class="conv-track">
+          <div class="conv-fill-proj" id="convFillProj" style="width:0%"></div>
+          <div class="conv-fill-act" id="convFillAct" style="width:0%"></div>
+          <div class="conv-target-tick" id="convTargetTick" style="left:55%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== LOWER PANE 1: PLANNER ===================== -->
     <section id="view-plan" class="view active">
       <div class="card">
         <h2>Roast Parameters</h2>
-        <div class="grid-2" style="margin-bottom:10px;">
+        <div class="grid-2" style="margin-bottom:9px;">
           <div>
             <label for="pBird">Bird Type</label>
             <select id="pBird">
@@ -270,20 +360,20 @@
           </div>
         </div>
 
-        <div id="customHalfLifeWrap" style="display:none; margin-bottom:10px;">
+        <div id="customHalfLifeWrap" style="display:none; margin-bottom:9px;">
           <label for="pCustomT12">Custom Collagen Half-Life at 80°C (hours)</label>
           <input id="pCustomT12" type="number" inputmode="decimal" step="0.25" min="0.5" max="8" value="2.5" />
         </div>
 
-        <div style="margin-bottom:10px;">
+        <div style="margin-bottom:9px;">
           <label for="pTarget">
-            Target Collagen Conversion: <strong id="pTargetVal" style="color:var(--primary);">55%</strong>
+            Target Conversion: <strong id="pTargetVal" style="color:var(--primary);">55%</strong>
           </label>
           <input id="pTarget" type="range" min="35" max="85" step="1" value="55" />
           <div class="mouthfeel-box" id="pMouthfeel"></div>
         </div>
 
-        <div class="grid-2" style="margin-bottom:10px;">
+        <div class="grid-2" style="margin-bottom:9px;">
           <div>
             <label for="pServe">Serve Time</label>
             <input id="pServe" type="time" value="19:00" />
@@ -315,7 +405,7 @@
 
       <div class="card">
         <h2>
-          Projected Timeline
+          Backward-Solved Schedule
           <span class="pill pill-ok" id="planProjPill">~55%</span>
         </h2>
         <ul class="timeline" id="planTimeline"></ul>
@@ -325,17 +415,22 @@
       </div>
     </section>
 
-    <!-- ===================== VIEW 2: LIVE TRACKER ===================== -->
+    <!-- ===================== LOWER PANE 2: LIVE TRACKER ===================== -->
     <section id="view-live" class="view">
-      <div id="noActiveWrap" class="card" style="text-align:center; padding:28px 16px;">
-        <p style="color:var(--muted); margin:0 0 12px 0;">No active roast running.</p>
-        <button class="btn btn-primary" onclick="switchTab('plan')">Plan a Roast</button>
+      <div id="noActiveWrap" class="card" style="text-align:center; padding:22px 14px;">
+        <p style="color:var(--muted); margin:0 0 12px 0; font-size:0.9rem;">
+          No roast active yet — previewing your current plan above.
+        </p>
+        <div class="grid-2">
+          <button class="btn btn-primary" id="btnStartFromLive">Start This Roast</button>
+          <button class="btn btn-outline" onclick="switchTab('plan')">Edit Plan</button>
+        </div>
       </div>
 
       <div id="activeWrap" style="display:none;">
         <div id="nextActionBanner" class="banner banner-ok"></div>
 
-        <div class="grid-3" style="margin-bottom:12px;">
+        <div class="grid-3" style="margin-bottom:11px;">
           <div class="kpi">
             <div class="val" id="kpiBanked">0%</div>
             <div class="lbl" id="kpiBankedEq">0m @ 80°C</div>
@@ -353,14 +448,6 @@
         <div id="trimBanner" class="banner banner-ok" style="display:none;"></div>
 
         <div class="card">
-          <h2>
-            Temperature &amp; Projection
-            <span style="font-size:0.74rem; color:var(--muted); font-weight:600;">Dashed = Proj · Solid = Actual</span>
-          </h2>
-          <div class="chart-wrap" id="liveChartWrap"></div>
-        </div>
-
-        <div class="card">
           <h2>Log Thermocouple Reading</h2>
           <div class="log-row">
             <div>
@@ -371,7 +458,7 @@
               <label for="logTemp">Thigh Temp (°C)</label>
               <input id="logTemp" type="number" inputmode="decimal" step="0.1" placeholder="e.g. 74.5" />
             </div>
-            <button class="btn btn-accent btn-sm" id="btnAddLog" style="height:42px; padding:0 16px;">+ Log</button>
+            <button class="btn btn-accent btn-sm" id="btnAddLog" style="height:40px; padding:0 15px;">+ Log</button>
           </div>
           <div class="readings-list" id="readingsList"></div>
         </div>
@@ -399,11 +486,11 @@
       </div>
     </section>
 
-    <!-- ===================== VIEW 3: SETTINGS & HISTORY ===================== -->
+    <!-- ===================== SCREEN 3: SETTINGS & HISTORY (No Graph) ===================== -->
     <section id="view-settings" class="view">
       <div class="card">
         <h2>Aga Thermal Calibration</h2>
-        <div class="grid-2" style="margin-bottom:10px;">
+        <div class="grid-2" style="margin-bottom:9px;">
           <div>
             <label for="sTeqWrap">Lower Oven Wrapped (°C)</label>
             <input id="sTeqWrap" type="number" inputmode="decimal" step="0.5" />
@@ -413,7 +500,7 @@
             <input id="sTeqOpen" type="number" inputmode="decimal" step="0.5" />
           </div>
         </div>
-        <div class="grid-2" style="margin-bottom:10px;">
+        <div class="grid-2" style="margin-bottom:9px;">
           <div>
             <label for="sHotWrap">Top Oven Wrapped Eff. (°C)</label>
             <input id="sHotWrap" type="number" inputmode="decimal" step="1" />
@@ -451,7 +538,6 @@
 
 <script>
 (() => {
-  // ======================== CONSTANTS & DEFAULTS ========================
   const R_GAS = 8.3144626;
   const T_REF_K = 353.15; // 80°C in Kelvin
 
@@ -480,8 +566,10 @@
   let settings = loadJSON(STORAGE_KEYS.settings, { ...DEFAULT_SETTINGS });
   let activeRoast = loadJSON(STORAGE_KEYS.active, null);
   let history = loadJSON(STORAGE_KEYS.history, []);
+  let currentTab = "plan";
 
-  // ======================== UTILITIES ========================
+  const el = id => document.getElementById(id);
+
   function loadJSON(key, fallback) {
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
     catch { return fallback; }
@@ -511,10 +599,9 @@
 
   // ======================== KINETICS & 2-NODE PHYSICS ========================
   function rateFactor(tempC, eaKJ = settings.eaKJ) {
-    if (tempC < 55) return 0; // collagen triple helix not yet unfolded
+    if (tempC < 55) return 0;
     const tk = tempC + 273.15;
-    const exponent = ((eaKJ * 1000) / R_GAS) * (1 / T_REF_K - 1 / tk);
-    return Math.exp(exponent);
+    return Math.exp(((eaKJ * 1000) / R_GAS) * (1 / T_REF_K - 1 / tk));
   }
 
   function convFromEqMin(eqMin, t12Hours) {
@@ -523,7 +610,6 @@
   }
 
   function getThermalRates(weightKg, kMult = 1.0) {
-    // Calibrated to 1.7kg organic chicken in green-zone Aga (slow eigenvalue = -0.0225 / min)
     const scale = Math.pow(1.7 / Math.max(0.5, weightKg), 0.55) * kMult;
     return {
       kExtLower: 0.065 * scale,
@@ -533,30 +619,21 @@
     };
   }
 
-  /**
-   * Build phase schedule array from roast parameters:
-   * startMin -> lowerMin -> [openMin] -> [boostMin] -> crispMin -> restMin -> serveMin
-   */
   function getPhaseEnv(t, sched, cfg) {
-    if (t < sched.lowerMin) return { env: cfg.hotWrap, mode: "hot", label: "Initial Blast" };
+    if (t < sched.lowerMin) return { env: cfg.hotWrap, mode: "hot" };
     if (sched.boostMin !== null && t >= sched.boostMin && t < sched.crispMin) {
-      return { env: cfg.hotWrap + 4, mode: "hot", label: "Wrapped Boost" };
+      return { env: cfg.hotWrap + 4, mode: "hot" };
     }
     if (t < sched.crispMin) {
       if (sched.openMin !== null && t >= sched.openMin) {
-        return { env: cfg.teqOpen, mode: "lower", label: "Lower (Open)" };
+        return { env: cfg.teqOpen, mode: "lower" };
       }
-      return { env: cfg.teqWrap, mode: "lower", label: "Lower (Wrapped)" };
+      return { env: cfg.teqWrap, mode: "lower" };
     }
-    if (t < sched.restMin) return { env: cfg.hotCrisp, mode: "hot", label: "Crisping" };
-    return { env: 22, mode: "rest", label: "Resting" };
+    if (t < sched.restMin) return { env: cfg.hotCrisp, mode: "hot" };
+    return { env: 22, mode: "rest" };
   }
 
-  /**
-   * Simulate forward from startMin to serveMin (1-min steps).
-   * If readings[] provided, integrates actual readings up to last reading,
-   * then simulates forward from the last reading to serveMin.
-   */
   function simulateRoast(roast, overrideCfg = null, overrideSched = null) {
     const cfg = { ...settings, ...(overrideCfg || {}) };
     const sched = overrideSched || roast.sched;
@@ -566,23 +643,17 @@
     const curve = [];
     let eqActual = 0;
     let eqTotal = 0;
-
-    // 1. If we have actual readings, integrate them exactly up to last reading
     let simStart = sched.startMin;
     let Ts = roast.fridgeTemp;
     let Tc = roast.fridgeTemp;
 
     if (readings.length > 0) {
-      const first = readings[0];
       const last = readings[readings.length - 1];
-
-      // Integrate piecewise linear between readings (1-min resolution)
       for (let i = 0; i < readings.length - 1; i++) {
         const a = readings[i], b = readings[i + 1];
         const dt = Math.max(1, b.t - a.t);
         for (let m = 0; m < dt; m++) {
-          const frac = (m + 0.5) / dt;
-          const temp = a.temp + (b.temp - a.temp) * frac;
+          const temp = a.temp + (b.temp - a.temp) * ((m + 0.5) / dt);
           eqActual += rateFactor(temp, cfg.eaKJ);
         }
       }
@@ -590,11 +661,9 @@
       simStart = last.t;
       Tc = last.temp;
 
-      // Estimate shell temp Ts from recent slope so thermal lag/carryover is seamless
       if (readings.length >= 2) {
         const prev = readings[readings.length - 2];
-        const dt = Math.max(1, last.t - prev.t);
-        const slope = (last.temp - prev.temp) / dt;
+        const slope = (last.temp - prev.temp) / Math.max(1, last.t - prev.t);
         const estTs = Tc + slope / rates.kInt;
         const envNow = getPhaseEnv(last.t, sched, cfg).env;
         Ts = Math.max(Tc - 8, Math.min(Math.max(envNow, Tc + 20), estTs));
@@ -602,7 +671,6 @@
         Ts = Tc;
       }
 
-      // Also build baseline projected curve from startMin for visual comparison
       let bTs = roast.fridgeTemp, bTc = roast.fridgeTemp;
       for (let t = sched.startMin; t <= last.t; t++) {
         curve.push({ t, proj: bTc });
@@ -614,7 +682,6 @@
       }
     }
 
-    // 2. Forward simulate from simStart to serveMin
     for (let t = simStart; t <= sched.serveMin; t++) {
       if (readings.length === 0 || t > simStart) {
         curve.push({ t, proj: Tc });
@@ -643,11 +710,8 @@
     };
   }
 
-  /**
-   * Backward solver: binary-search lower-oven duration to hit targetConv at serveMin
-   */
   function solveBackward(params) {
-    let lo = 15, hi = 600; // lower oven duration in minutes
+    let lo = 15, hi = 600;
     let bestSched = null, bestSim = null;
 
     for (let iter = 0; iter < 18; iter++) {
@@ -672,9 +736,6 @@
     return { sched: bestSched, sim: bestSim };
   }
 
-  /**
-   * Regularised live fit for lower-oven wrapped plateau (Teq) & rate multiplier
-   */
   function fitLiveOven(roast) {
     const sched = roast.sched;
     const pts = (roast.readings || [])
@@ -683,10 +744,7 @@
 
     if (pts.length < 2) return { teqWrap: settings.teqWrap, kMult: 1.0, fitted: false };
 
-    let bestLoss = Infinity;
-    let bestTeq = settings.teqWrap;
-    let bestK = 1.0;
-
+    let bestLoss = Infinity, bestTeq = settings.teqWrap, bestK = 1.0;
     const p0 = pts[0];
     const baseK = 0.0224 * Math.pow(1.7 / Math.max(0.5, roast.weight), 0.55);
 
@@ -696,16 +754,13 @@
         const k = baseK * km;
         let sse = 0;
         for (let i = 1; i < pts.length; i++) {
-          const dt = pts[i].t - p0.t;
-          const pred = teq - (teq - p0.temp) * Math.exp(-k * dt);
+          const pred = teq - (teq - p0.temp) * Math.exp(-k * (pts[i].t - p0.t));
           const err = pred - pts[i].temp;
           sse += err * err;
         }
-        // Mild Bayesian prior toward calibrated defaults (prevents wild swings on 2 points)
         const prior = 0.02 * Math.pow(teq - settings.teqWrap, 2) + 1.5 * Math.pow(km - 1.0, 2);
-        const loss = sse + prior;
-        if (loss < bestLoss) {
-          bestLoss = loss;
+        if (sse + prior < bestLoss) {
+          bestLoss = sse + prior;
           bestTeq = teq;
           bestK = km;
         }
@@ -714,9 +769,6 @@
     return { teqWrap: bestTeq, kMult: bestK, fitted: true };
   }
 
-  /**
-   * Suggest automatic trim if live projection drifts >3% from target
-   */
   function computeTrimSuggestion(roast, fit, currentSim) {
     const diff = currentSim.convTotal - roast.targetConv;
     const sched = roast.sched;
@@ -726,7 +778,6 @@
       return { type: "ok", text: `Tracking right on target (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}% goal). No trim needed.` };
     }
 
-    // Running HOT -> try opening parchment early ("brake & skin-dry")
     if (diff > 3.0 && sched.openMin === null && lastT < sched.crispMin - 15) {
       let bestTime = null, bestErr = Math.abs(diff), bestConv = currentSim.convTotal;
       const startSearch = Math.max(lastT, sched.lowerMin + 30);
@@ -737,16 +788,12 @@
       }
       if (bestTime !== null) {
         return {
-          type: "hot",
-          action: "open",
-          atMin: bestTime,
-          newConv: bestConv,
+          type: "hot", action: "open", atMin: bestTime, newConv: bestConv,
           text: `Running hot (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}%). Open/fold back parchment at ${minToTime(bestTime)} to brake temp & pre-dry skin → lands at ~${bestConv.toFixed(0)}%.`
         };
       }
     }
 
-    // Running COOL -> try wrapped top-oven boost before crisping
     if (diff < -3.0 && sched.boostMin === null && lastT < sched.crispMin - 10) {
       let bestTime = null, bestErr = Math.abs(diff), bestConv = currentSim.convTotal;
       const earliest = Math.max(lastT, sched.crispMin - 30);
@@ -757,10 +804,7 @@
       }
       if (bestTime !== null) {
         return {
-          type: "warn",
-          action: "boost",
-          atMin: bestTime,
-          newConv: bestConv,
+          type: "warn", action: "boost", atMin: bestTime, newConv: bestConv,
           text: `Running cool (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}%). Move to top oven still wrapped at ${minToTime(bestTime)} before crisping → lifts finish to ~${bestConv.toFixed(0)}%.`
         };
       }
@@ -770,13 +814,105 @@
       type: diff > 0 ? "hot" : "warn",
       text: diff > 0
         ? `Projected slightly high (${currentSim.convTotal.toFixed(0)}%). Consider shortening final crisp by 5 min.`
-        : `Projected slightly low (${currentSim.convTotal.toFixed(0)}%). Consider extending rest or pushing serve time back 15–20 min.`
+        : `Projected slightly low (${currentSim.convTotal.toFixed(0)}%). Consider pushing serve time back 15–20 min.`
     };
   }
 
-  // ======================== RENDER: PLANNER ========================
-  const el = id => document.getElementById(id);
+  // ======================== SHARED TOP GRAPH RENDERER ========================
+  function renderTopGraph(roastObj, sim, isLive) {
+    const W = 560, H = 205, padL = 34, padR = 10, padT = 12, padB = 24;
+    const sched = roastObj.sched;
+    const t0 = sched.startMin;
+    const t1 = sched.serveMin;
+    const span = Math.max(1, t1 - t0);
+    const x = t => padL + ((t - t0) / span) * (W - padL - padR);
+    const y = temp => padT + (1 - Math.max(0, Math.min(105, temp)) / 105) * (H - padT - padB);
 
+    const bands = [
+      { a: sched.startMin, b: sched.lowerMin, col: "rgba(200,109,45,0.13)" },
+      { a: sched.lowerMin, b: sched.openMin ?? sched.boostMin ?? sched.crispMin, col: "rgba(27,67,50,0.06)" }
+    ];
+    if (sched.openMin !== null) {
+      bands.push({ a: sched.openMin, b: sched.boostMin ?? sched.crispMin, col: "rgba(45,106,79,0.14)" });
+    }
+    if (sched.boostMin !== null) {
+      bands.push({ a: sched.boostMin, b: sched.crispMin, col: "rgba(200,109,45,0.17)" });
+    }
+    bands.push({ a: sched.crispMin, b: sched.restMin, col: "rgba(197,34,31,0.13)" });
+    bands.push({ a: sched.restMin, b: sched.serveMin, col: "rgba(98,107,101,0.09)" });
+
+    const bandsSvg = bands.map(b => {
+      const x1 = x(b.a), x2 = x(b.b);
+      return `<rect x="${x1.toFixed(1)}" y="${padT}" width="${Math.max(0, x2 - x1).toFixed(1)}" height="${H - padT - padB}" fill="${b.col}" />`;
+    }).join("");
+
+    const gridY = [20, 40, 60, 80, 100].map(temp => {
+      const yy = y(temp).toFixed(1);
+      const is80 = temp === 80;
+      return `
+        <line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="${is80 ? '#c86d2d' : '#e5e7e5'}" stroke-dasharray="${is80 ? '3,3' : ''}" stroke-width="1"/>
+        <text x="${padL - 5}" y="${Number(yy) + 3}" text-anchor="end" font-size="10" fill="${is80 ? '#c86d2d' : '#626b65'}">${temp}°</text>
+      `;
+    }).join("");
+
+    const firstHr = Math.ceil(t0 / 60) * 60;
+    let ticksX = "";
+    for (let t = firstHr; t <= t1; t += 60) {
+      const xx = x(t).toFixed(1);
+      ticksX += `
+        <line x1="${xx}" y1="${padT}" x2="${xx}" y2="${H - padB}" stroke="#eceeec" stroke-width="1"/>
+        <text x="${xx}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#626b65">${minToTime(t)}</text>
+      `;
+    }
+
+    // Optional "Now" vertical marker in live mode
+    let nowSvg = "";
+    if (isLive) {
+      const n = nowMin();
+      if (n >= t0 && n <= t1) {
+        const nx = x(n).toFixed(1);
+        nowSvg = `<line x1="${nx}" y1="${padT}" x2="${nx}" y2="${H - padB}" stroke="#1b4332" stroke-width="1.2" stroke-dasharray="2,2" opacity="0.55"/>`;
+      }
+    }
+
+    const projPath = sim.curve.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.proj).toFixed(1)}`).join(" ");
+    const pts = (roastObj.readings || []).slice().sort((a, b) => a.t - b.t);
+    const actPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.temp).toFixed(1)}`).join(" ");
+    const dots = pts.map(p => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.temp).toFixed(1)}" r="4" fill="#c86d2d" stroke="#fff" stroke-width="1.5"/>`).join("");
+
+    el("topChartWrap").innerHTML = `
+      <svg class="chart" viewBox="0 0 ${W} ${H}">
+        ${bandsSvg}
+        ${ticksX}
+        ${gridY}
+        ${nowSvg}
+        <path d="${projPath}" fill="none" stroke="#1b4332" stroke-width="2.2" stroke-dasharray="${isLive ? '5,4' : ''}"/>
+        ${pts.length > 1 ? `<path d="${actPath}" fill="none" stroke="#c86d2d" stroke-width="2.6"/>` : ""}
+        ${dots}
+      </svg>
+    `;
+
+    // Graph header & conversion bar
+    el("graphTitle").textContent = isLive
+      ? `Live: ${roastObj.weight}kg ${roastObj.birdName}`
+      : `Plan Preview: ${roastObj.weight}kg ${roastObj.birdName}`;
+    el("legActual").style.display = isLive ? "inline-flex" : "none";
+
+    const projPct = Math.min(100, Math.max(0, sim.convTotal));
+    const actPct  = isLive ? Math.min(100, Math.max(0, sim.convActual)) : 0;
+    const tgtPct  = Math.min(100, Math.max(0, roastObj.targetConv));
+
+    el("convFillProj").style.width = projPct.toFixed(1) + "%";
+    el("convFillAct").style.width  = actPct.toFixed(1) + "%";
+    el("convTargetTick").style.left = tgtPct + "%";
+
+    el("convBarLeft").innerHTML = isLive
+      ? `Banked: <strong>${actPct.toFixed(0)}%</strong> · Proj: <strong>${projPct.toFixed(0)}%</strong>`
+      : `Projected: <strong>${projPct.toFixed(0)}%</strong> (${(sim.eqTotal / 60).toFixed(1)}h @ 80°C)`;
+    el("convBarRight").innerHTML = `Target: <strong style="color:var(--accent);">${tgtPct}%</strong>`;
+  }
+
+  // ======================== PLANNER ========================
   function getPlanParams() {
     const birdKey = el("pBird").value;
     const t12 = birdKey === "custom" ? (parseFloat(el("pCustomT12").value) || 2.5) : BIRDS[birdKey].t12;
@@ -819,84 +955,24 @@
         <span class="t-meta">${it.meta}</span>
       </li>
     `).join("");
+
+    if (currentTab === "plan" || (currentTab === "live" && !activeRoast)) {
+      renderTopGraph({ ...params, sched, readings: [] }, sim, false);
+      if (currentTab === "plan") {
+        el("hdrStatus").textContent = `Plan: ${params.weight}kg ${params.birdName} · Serve ${minToTime(params.serveMin)}`;
+        el("hdrBadge").textContent = "Plan Mode";
+      }
+    }
   }
 
-  // ======================== RENDER: LIVE VIEW & SVG CHART ========================
-  function renderChart(roast, sim) {
-    const W = 560, H = 230, padL = 36, padR = 12, padT = 14, padB = 28;
-    const sched = roast.sched;
-    const t0 = sched.startMin;
-    const t1 = sched.serveMin;
-    const span = Math.max(1, t1 - t0);
-    const x = t => padL + ((t - t0) / span) * (W - padL - padR);
-    const y = temp => padT + (1 - Math.max(0, Math.min(105, temp)) / 105) * (H - padT - padB);
-
-    // Phase background bands
-    const bands = [
-      { a: sched.startMin, b: sched.lowerMin, col: "rgba(200,109,45,0.12)" },
-      { a: sched.lowerMin, b: sched.openMin ?? sched.boostMin ?? sched.crispMin, col: "rgba(27,67,50,0.06)" }
-    ];
-    if (sched.openMin !== null) {
-      bands.push({ a: sched.openMin, b: sched.boostMin ?? sched.crispMin, col: "rgba(45,106,79,0.14)" });
-    }
-    if (sched.boostMin !== null) {
-      bands.push({ a: sched.boostMin, b: sched.crispMin, col: "rgba(200,109,45,0.16)" });
-    }
-    bands.push({ a: sched.crispMin, b: sched.restMin, col: "rgba(197,34,31,0.12)" });
-    bands.push({ a: sched.restMin, b: sched.serveMin, col: "rgba(98,107,101,0.09)" });
-
-    const bandsSvg = bands.map(b => {
-      const x1 = x(b.a), x2 = x(b.b);
-      return `<rect x="${x1.toFixed(1)}" y="${padT}" width="${Math.max(0, x2 - x1).toFixed(1)}" height="${H - padT - padB}" fill="${b.col}" />`;
-    }).join("");
-
-    // Horizontal grid lines (20, 40, 60, 80, 100°C)
-    const gridY = [20, 40, 60, 80, 100].map(temp => {
-      const yy = y(temp).toFixed(1);
-      const is80 = temp === 80;
-      return `
-        <line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="${is80 ? '#c86d2d' : '#e5e7e5'}" stroke-dasharray="${is80 ? '3,3' : ''}" stroke-width="1"/>
-        <text x="${padL - 5}" y="${Number(yy) + 3}" text-anchor="end" font-size="10" fill="${is80 ? '#c86d2d' : '#626b65'}">${temp}°</text>
-      `;
-    }).join("");
-
-    // X-axis ticks (every hour)
-    const firstHr = Math.ceil(t0 / 60) * 60;
-    let ticksX = "";
-    for (let t = firstHr; t <= t1; t += 60) {
-      const xx = x(t).toFixed(1);
-      ticksX += `
-        <line x1="${xx}" y1="${padT}" x2="${xx}" y2="${H - padB}" stroke="#eceeec" stroke-width="1"/>
-        <text x="${xx}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#626b65">${minToTime(t)}</text>
-      `;
-    }
-
-    // Projected curve
-    const projPath = sim.curve.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.proj).toFixed(1)}`).join(" ");
-
-    // Actual readings polyline + dots
-    const pts = (roast.readings || []).slice().sort((a, b) => a.t - b.t);
-    const actPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.temp).toFixed(1)}`).join(" ");
-    const dots = pts.map(p => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.temp).toFixed(1)}" r="4" fill="#c86d2d" stroke="#fff" stroke-width="1.5"/>`).join("");
-
-    el("liveChartWrap").innerHTML = `
-      <svg class="chart" viewBox="0 0 ${W} ${H}">
-        ${bandsSvg}
-        ${ticksX}
-        ${gridY}
-        <path d="${projPath}" fill="none" stroke="#1b4332" stroke-width="2.2" stroke-dasharray="5,4"/>
-        ${pts.length > 1 ? `<path d="${actPath}" fill="none" stroke="#c86d2d" stroke-width="2.6"/>` : ""}
-        ${dots}
-      </svg>
-    `;
-  }
-
+  // ======================== LIVE VIEW ========================
   function renderLive() {
     if (!activeRoast) {
       el("noActiveWrap").style.display = "block";
       el("activeWrap").style.display = "none";
-      el("hdrStatus").textContent = "Collagen Hydrolysis Planner";
-      el("hdrBadge").textContent = "Ready";
+      el("hdrStatus").textContent = "No active roast — previewing plan";
+      el("hdrBadge").textContent = "Standby";
+      updatePlanner();
       return;
     }
 
@@ -908,16 +984,16 @@
     const sched = activeRoast.sched;
 
     el("hdrStatus").textContent = `${activeRoast.weight}kg ${activeRoast.birdName} · Serve ${minToTime(sched.serveMin)}`;
-    el("hdrBadge").textContent = `Goal ${activeRoast.targetConv}%`;
+    el("hdrBadge").textContent = `Live · Goal ${activeRoast.targetConv}%`;
 
-    // KPIs
+    renderTopGraph(activeRoast, sim, true);
+
     el("kpiBanked").textContent = `${sim.convActual.toFixed(0)}%`;
     el("kpiBankedEq").textContent = `${Math.round(sim.eqActual)}m @ 80°C`;
     el("kpiProj").textContent = `${sim.convTotal.toFixed(0)}%`;
     el("kpiTeq").textContent = `${fit.teqWrap.toFixed(1)}°`;
     el("kpiTeqLbl").textContent = fit.fitted ? "Fitted Plateau" : "Default Plateau";
 
-    // Next action banner
     const now = nowMin();
     const milestones = [
       { t: sched.startMin, lbl: "Put bird into Top Oven (wrapped)" },
@@ -935,7 +1011,6 @@
       ${minsLeft > 0 ? `In ${Math.floor(minsLeft/60) ? Math.floor(minsLeft/60) + "h " : ""}${minsLeft % 60} min` : "Ready now!"}
     `;
 
-    // Trim Advisor
     const trim = computeTrimSuggestion(activeRoast, fit, sim);
     const tb = el("trimBanner");
     tb.style.display = "block";
@@ -954,10 +1029,6 @@
       };
     }
 
-    // Chart
-    renderChart(activeRoast, sim);
-
-    // Readings list
     const pts = (activeRoast.readings || []).slice().sort((a, b) => b.t - a.t);
     el("readingsList").innerHTML = pts.length === 0
       ? `<div style="padding:10px 0; color:var(--muted); font-size:0.84rem;">No readings logged yet.</div>`
@@ -978,7 +1049,6 @@
       };
     });
 
-    // Phase editor
     const fields = [
       { key: "startMin", lbl: "Start (Top Oven)" },
       { key: "lowerMin", lbl: "Move to Lower Oven" },
@@ -1005,13 +1075,13 @@
 
     el("btnToggleOpen").textContent = sched.openMin === null ? "Add Parchment Open" : "Remove Parchment Open";
     el("btnToggleBoost").textContent = sched.boostMin === null ? "Add Wrapped Boost" : "Remove Wrapped Boost";
-
-    // Pre-fill log time with current clock
     if (!el("logTime").value) el("logTime").value = minToTime(nowMin());
   }
 
-  // ======================== RENDER: SETTINGS & HISTORY ========================
+  // ======================== SETTINGS & HISTORY ========================
   function renderSettings() {
+    el("hdrStatus").textContent = "Aga Calibration & Roast History";
+    el("hdrBadge").textContent = "Settings";
     el("sTeqWrap").value = settings.teqWrap;
     el("sTeqOpen").value = settings.teqOpen;
     el("sHotWrap").value = settings.hotWrap;
@@ -1019,7 +1089,7 @@
     el("sEa").value = settings.eaKJ;
 
     el("historyList").innerHTML = history.length === 0
-      ? `<p style="color:var(--muted); font-size:0.86rem; margin:4px 0;">No saved roasts yet.</p>`
+      ? `<p style="color:var(--muted); font-size:0.85rem; margin:4px 0;">No saved roasts yet.</p>`
       : history.slice().reverse().map(h => `
           <div class="history-item">
             <div style="display:flex; justify-content:space-between;">
@@ -1035,11 +1105,32 @@
   }
 
   // ======================== NAVIGATION & EVENTS ========================
+  function startNewRoastFromPlan() {
+    if (activeRoast && !confirm("Replace your currently active roast with this new plan?")) return;
+    const params = getPlanParams();
+    const { sched } = solveBackward(params);
+    activeRoast = {
+      id: Date.now(),
+      date: new Date().toISOString().slice(0, 10),
+      ...params,
+      sched,
+      readings: []
+    };
+    saveJSON(STORAGE_KEYS.active, activeRoast);
+    switchTab("live");
+  }
+
   window.switchTab = function(tab) {
+    currentTab = tab;
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
     el("view-" + tab).classList.add("active");
     document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+
+    // Show top graph on Plan & Live; hide on Settings
+    el("graphCard").style.display = (tab === "settings") ? "none" : "block";
+
+    if (tab === "plan") updatePlanner();
     if (tab === "live") { el("logTime").value = minToTime(nowMin()); renderLive(); }
     if (tab === "settings") renderSettings();
   };
@@ -1056,19 +1147,8 @@
     });
   });
 
-  el("btnStartRoast").onclick = () => {
-    const params = getPlanParams();
-    const { sched } = solveBackward(params);
-    activeRoast = {
-      id: Date.now(),
-      date: new Date().toISOString().slice(0, 10),
-      ...params,
-      sched,
-      readings: []
-    };
-    saveJSON(STORAGE_KEYS.active, activeRoast);
-    switchTab("live");
-  };
+  el("btnStartRoast").onclick = startNewRoastFromPlan;
+  el("btnStartFromLive").onclick = startNewRoastFromPlan;
 
   el("btnAddLog").onclick = () => {
     if (!activeRoast) return;
@@ -1157,14 +1237,13 @@
     a.click();
   };
 
-  // Register Service Worker only over HTTP(S) so local file:// testing works cleanly
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
   // Initial render
-  updatePlanner();
   if (activeRoast) switchTab("live");
+  else switchTab("plan");
 })();
 </script>
 </body>
