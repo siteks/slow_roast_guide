@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1b4332" />
+  <title>Aga Roast Kinetics</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #f4f3ee;
+      --card: #ffffff;
+      --primary: #1b4332;
+      --primary-light: #2d6a4f;
+      --accent: #c86d2d;
+      --text: #1f2421;
+      --muted: #626b65;
+      --border: #dfe3df;
+      --ok-bg: #e6f4ea;
+      --ok-fg: #137333;
+      --warn-bg: #fef3e2;
+      --warn-fg: #b05a00;
+      --hot-bg: #fce8e6;
+      --hot-fg: #c5221f;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: 0.2px; }
+    header .sub { font-size: 0.78rem; opacity: 0.85; }
+    main { max-width: 640px; margin: 0 auto; padding: 14px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 0.95rem;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      background: #fafafa;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+    input[type="range"] { padding: 0; accent-color: var(--primary); height: 28px; }
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; width: auto; border-radius: 8px; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-fg); }
+    .pill-hot { background: var(--hot-bg); color: var(--hot-fg); }
+    .kpi {
+      background: #f8f9f8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .kpi .val { font-size: 1.18rem; font-weight: 800; color: var(--primary); }
+    .kpi .lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .timeline { list-style: none; padding: 0; margin: 0; }
+    .timeline li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+    .timeline li:last-child { border-bottom: none; }
+    .t-time { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--primary); min-width: 54px; }
+    .t-label { flex: 1; padding: 0 8px; }
+    .t-meta { font-size: 0.78rem; color: var(--muted); text-align: right; }
+    .banner {
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .banner strong { display: block; margin-bottom: 3px; font-size: 0.92rem; }
+    .banner-ok { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid #b7e1c2; }
+    .banner-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid #f7d6a1; }
+    .banner-hot { background: var(--hot-bg); color: var(--hot-fg); border: 1px solid #f3b7b2; }
+    .log-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+    .readings-list {
+      max-height: 190px;
+      overflow-y: auto;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .reading-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 2px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .del-btn {
+      background: none;
+      border: none;
+      color: #a33;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 8px;
+    }
+    .chart-wrap { width: 100%; overflow: hidden; }
+    svg.chart { width: 100%; height: auto; display: block; }
+    .phase-edit {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.86rem;
+    }
+    .phase-edit input[type="time"] { width: 112px; padding: 6px 8px; font-size: 0.88rem; }
+    .phase-edit:last-child { border-bottom: none; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 10px 4px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 1.2rem; line-height: 1; }
+    .mouthfeel-box {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+      padding: 6px 10px;
+      background: #f8f9f8;
+      border-radius: 8px;
+    }
+    .history-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .history-item:last-child { border-bottom: none; }
+    details summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Aga Roast Kinetics</h1>
+      <div class="sub" id="hdrStatus">Collagen Hydrolysis Planner</div>
+    </div>
+    <span class="pill pill-ok" id="hdrBadge">Ready</span>
+  </header>
+
+  <main>
+    <!-- ===================== VIEW 1: PLANNER ===================== -->
+    <section id="view-plan" class="view active">
+      <div class="card">
+        <h2>Roast Parameters</h2>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label for="pBird">Bird Type</label>
+            <select id="pBird">
+              <option value="broiler">Standard Chicken (t½ 1.75h)</option>
+              <option value="freerange" selected>Free-Range Chicken (t½ 2.25h)</option>
+              <option value="organic">Organic / Slow Chicken (t½ 3.0h)</option>
+              <option value="duck">Duck (t½ 3.5h)</option>
+              <option value="custom">Custom Half-Life</option>
+            </select>
+          </div>
+          <div>
+            <label for="pWeight">Weight (kg)</label>
+            <input id="pWeight" type="number" inputmode="decimal" step="0.1" min="0.6" max="5.0" value="1.6" />
+          </div>
+        </div>
+
+        <div id="customHalfLifeWrap" style="display:none; margin-bottom:10px;">
+          <label for="pCustomT12">Custom Collagen Half-Life at 80°C (hours)</label>
+          <input id="pCustomT12" type="number" inputmode="decimal" step="0.25" min="0.5" max="8" value="2.5" />
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label for="pTarget">
+            Target Collagen Conversion: <strong id="pTargetVal" style="color:var(--primary);">55%</strong>
+          </label>
+          <input id="pTarget" type="range" min="35" max="85" step="1" value="55" />
+          <div class="mouthfeel-box" id="pMouthfeel"></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label for="pServe">Serve Time</label>
+            <input id="pServe" type="time" value="19:00" />
+          </div>
+          <div>
+            <label for="pFridge">Start Temp (°C)</label>
+            <input id="pFridge" type="number" inputmode="decimal" step="1" min="2" max="22" value="6" />
+          </div>
+        </div>
+
+        <details>
+          <summary>Phase Durations (Blast / Crisp / Rest)</summary>
+          <div class="grid-3" style="margin-top:8px;">
+            <div>
+              <label for="pBlast">Initial Blast (m)</label>
+              <input id="pBlast" type="number" inputmode="numeric" value="30" min="15" max="45" />
+            </div>
+            <div>
+              <label for="pCrisp">Final Crisp (m)</label>
+              <input id="pCrisp" type="number" inputmode="numeric" value="15" min="10" max="35" />
+            </div>
+            <div>
+              <label for="pRest">Rest (m)</label>
+              <input id="pRest" type="number" inputmode="numeric" value="15" min="10" max="30" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>
+          Projected Timeline
+          <span class="pill pill-ok" id="planProjPill">~55%</span>
+        </h2>
+        <ul class="timeline" id="planTimeline"></ul>
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary" id="btnStartRoast">Start Live Roast</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 2: LIVE TRACKER ===================== -->
+    <section id="view-live" class="view">
+      <div id="noActiveWrap" class="card" style="text-align:center; padding:28px 16px;">
+        <p style="color:var(--muted); margin:0 0 12px 0;">No active roast running.</p>
+        <button class="btn btn-primary" onclick="switchTab('plan')">Plan a Roast</button>
+      </div>
+
+      <div id="activeWrap" style="display:none;">
+        <div id="nextActionBanner" class="banner banner-ok"></div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="kpi">
+            <div class="val" id="kpiBanked">0%</div>
+            <div class="lbl" id="kpiBankedEq">0m @ 80°C</div>
+          </div>
+          <div class="kpi">
+            <div class="val" id="kpiProj">--%</div>
+            <div class="lbl">Proj. at Serve</div>
+          </div>
+          <div class="kpi">
+            <div class="val" id="kpiTeq">86.5°</div>
+            <div class="lbl" id="kpiTeqLbl">Oven Plateau</div>
+          </div>
+        </div>
+
+        <div id="trimBanner" class="banner banner-ok" style="display:none;"></div>
+
+        <div class="card">
+          <h2>
+            Temperature &amp; Projection
+            <span style="font-size:0.74rem; color:var(--muted); font-weight:600;">Dashed = Proj · Solid = Actual</span>
+          </h2>
+          <div class="chart-wrap" id="liveChartWrap"></div>
+        </div>
+
+        <div class="card">
+          <h2>Log Thermocouple Reading</h2>
+          <div class="log-row">
+            <div>
+              <label for="logTime">Time</label>
+              <input id="logTime" type="time" />
+            </div>
+            <div>
+              <label for="logTemp">Thigh Temp (°C)</label>
+              <input id="logTemp" type="number" inputmode="decimal" step="0.1" placeholder="e.g. 74.5" />
+            </div>
+            <button class="btn btn-accent btn-sm" id="btnAddLog" style="height:42px; padding:0 16px;">+ Log</button>
+          </div>
+          <div class="readings-list" id="readingsList"></div>
+        </div>
+
+        <div class="card">
+          <details>
+            <summary>Adjust Transfer &amp; Trim Times</summary>
+            <div id="phaseEditor" style="margin-top:8px;"></div>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="btnToggleOpen">Add Parchment Open</button>
+              <button class="btn btn-outline btn-sm" id="btnToggleBoost">Add Wrapped Boost</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>Finish Roast</h2>
+          <label for="finishNotes">Tasting / Mouthfeel Notes</label>
+          <textarea id="finishNotes" rows="2" placeholder="e.g. Moist breast, legs tender & intact..."></textarea>
+          <div class="grid-2" style="margin-top:10px;">
+            <button class="btn btn-primary" id="btnSaveRoast">Save to History</button>
+            <button class="btn btn-outline" id="btnDiscardRoast" style="border-color:#c5221f; color:#c5221f;">Discard</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 3: SETTINGS & HISTORY ===================== -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <h2>Aga Thermal Calibration</h2>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label for="sTeqWrap">Lower Oven Wrapped (°C)</label>
+            <input id="sTeqWrap" type="number" inputmode="decimal" step="0.5" />
+          </div>
+          <div>
+            <label for="sTeqOpen">Lower Oven Open/Brake (°C)</label>
+            <input id="sTeqOpen" type="number" inputmode="decimal" step="0.5" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label for="sHotWrap">Top Oven Wrapped Eff. (°C)</label>
+            <input id="sHotWrap" type="number" inputmode="decimal" step="1" />
+          </div>
+          <div>
+            <label for="sHotCrisp">Top Oven Crisp Eff. (°C)</label>
+            <input id="sHotCrisp" type="number" inputmode="decimal" step="1" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="sEa">Activation Energy Eₐ (kJ/mol)</label>
+          <input id="sEa" type="number" inputmode="decimal" step="5" />
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-primary btn-sm" id="btnSaveSettings" style="width:100%;">Save Settings</button>
+          <button class="btn btn-outline btn-sm" id="btnResetSettings" style="width:100%;">Reset Defaults</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          Roast History
+          <button class="btn btn-outline btn-sm" id="btnExportCsv">Export CSV</button>
+        </h2>
+        <div id="historyList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="plan"><span class="nav-icon">📋</span>Plan</button>
+    <button class="nav-btn" data-tab="live"><span class="nav-icon">🌡️</span>Live</button>
+    <button class="nav-btn" data-tab="settings"><span class="nav-icon">⚙️</span>Aga &amp; Log</button>
+  </nav>
+
+<script>
+(() => {
+  // ======================== CONSTANTS & DEFAULTS ========================
+  const R_GAS = 8.3144626;
+  const T_REF_K = 353.15; // 80°C in Kelvin
+
+  const BIRDS = {
+    broiler:   { name: "Standard Chicken",   t12: 1.75, defaultCrisp: 15 },
+    freerange: { name: "Free-Range Chicken", t12: 2.25, defaultCrisp: 15 },
+    organic:   { name: "Organic Chicken",    t12: 3.00, defaultCrisp: 15 },
+    duck:      { name: "Duck",               t12: 3.50, defaultCrisp: 25 },
+    custom:    { name: "Custom Bird",        t12: 2.50, defaultCrisp: 15 }
+  };
+
+  const DEFAULT_SETTINGS = {
+    teqWrap: 86.5,
+    teqOpen: 80.5,
+    hotWrap: 102,
+    hotCrisp: 114,
+    eaKJ: 110
+  };
+
+  const STORAGE_KEYS = {
+    settings: "aga_kinetics_settings_v1",
+    active:   "aga_kinetics_active_v1",
+    history:  "aga_kinetics_history_v1"
+  };
+
+  let settings = loadJSON(STORAGE_KEYS.settings, { ...DEFAULT_SETTINGS });
+  let activeRoast = loadJSON(STORAGE_KEYS.active, null);
+  let history = loadJSON(STORAGE_KEYS.history, []);
+
+  // ======================== UTILITIES ========================
+  function loadJSON(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+  function timeToMin(hhmm) {
+    const [h, m] = hhmm.split(":").map(Number);
+    return (h || 0) * 60 + (m || 0);
+  }
+  function minToTime(min) {
+    const m = ((Math.round(min) % 1440) + 1440) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  }
+  function nowMin() {
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
+  function mouthfeelText(pct) {
+    if (pct < 25) return "Quick-roasted: firm, springy bite; clings tightly to bone.";
+    if (pct < 45) return "Classic Sunday roast: tender with clean bite; slices neatly.";
+    if (pct < 62) return "Sweet spot (tender & intact): velvety, pulls off bone cleanly, juicy breast.";
+    if (pct < 76) return "Rich slow-roast: very yielding and lip-coating; legs nearly fall off.";
+    return "Confit / fall-off-the-bone: spoon-tender and shreddable; maximum gelatin.";
+  }
+
+  // ======================== KINETICS & 2-NODE PHYSICS ========================
+  function rateFactor(tempC, eaKJ = settings.eaKJ) {
+    if (tempC < 55) return 0; // collagen triple helix not yet unfolded
+    const tk = tempC + 273.15;
+    const exponent = ((eaKJ * 1000) / R_GAS) * (1 / T_REF_K - 1 / tk);
+    return Math.exp(exponent);
+  }
+
+  function convFromEqMin(eqMin, t12Hours) {
+    if (eqMin <= 0) return 0;
+    return (1 - Math.pow(2, -(eqMin / 60) / t12Hours)) * 100;
+  }
+
+  function getThermalRates(weightKg, kMult = 1.0) {
+    // Calibrated to 1.7kg organic chicken in green-zone Aga (slow eigenvalue = -0.0225 / min)
+    const scale = Math.pow(1.7 / Math.max(0.5, weightKg), 0.55) * kMult;
+    return {
+      kExtLower: 0.065 * scale,
+      kExtHot:   0.085 * scale,
+      kExtRest:  0.014 * scale,
+      kInt:      0.048 * scale
+    };
+  }
+
+  /**
+   * Build phase schedule array from roast parameters:
+   * startMin -> lowerMin -> [openMin] -> [boostMin] -> crispMin -> restMin -> serveMin
+   */
+  function getPhaseEnv(t, sched, cfg) {
+    if (t < sched.lowerMin) return { env: cfg.hotWrap, mode: "hot", label: "Initial Blast" };
+    if (sched.boostMin !== null && t >= sched.boostMin && t < sched.crispMin) {
+      return { env: cfg.hotWrap + 4, mode: "hot", label: "Wrapped Boost" };
+    }
+    if (t < sched.crispMin) {
+      if (sched.openMin !== null && t >= sched.openMin) {
+        return { env: cfg.teqOpen, mode: "lower", label: "Lower (Open)" };
+      }
+      return { env: cfg.teqWrap, mode: "lower", label: "Lower (Wrapped)" };
+    }
+    if (t < sched.restMin) return { env: cfg.hotCrisp, mode: "hot", label: "Crisping" };
+    return { env: 22, mode: "rest", label: "Resting" };
+  }
+
+  /**
+   * Simulate forward from startMin to serveMin (1-min steps).
+   * If readings[] provided, integrates actual readings up to last reading,
+   * then simulates forward from the last reading to serveMin.
+   */
+  function simulateRoast(roast, overrideCfg = null, overrideSched = null) {
+    const cfg = { ...settings, ...(overrideCfg || {}) };
+    const sched = overrideSched || roast.sched;
+    const rates = getThermalRates(roast.weight, cfg.kMult || 1.0);
+    const readings = (roast.readings || []).slice().sort((a, b) => a.t - b.t);
+
+    const curve = [];
+    let eqActual = 0;
+    let eqTotal = 0;
+
+    // 1. If we have actual readings, integrate them exactly up to last reading
+    let simStart = sched.startMin;
+    let Ts = roast.fridgeTemp;
+    let Tc = roast.fridgeTemp;
+
+    if (readings.length > 0) {
+      const first = readings[0];
+      const last = readings[readings.length - 1];
+
+      // Integrate piecewise linear between readings (1-min resolution)
+      for (let i = 0; i < readings.length - 1; i++) {
+        const a = readings[i], b = readings[i + 1];
+        const dt = Math.max(1, b.t - a.t);
+        for (let m = 0; m < dt; m++) {
+          const frac = (m + 0.5) / dt;
+          const temp = a.temp + (b.temp - a.temp) * frac;
+          eqActual += rateFactor(temp, cfg.eaKJ);
+        }
+      }
+      eqTotal = eqActual;
+      simStart = last.t;
+      Tc = last.temp;
+
+      // Estimate shell temp Ts from recent slope so thermal lag/carryover is seamless
+      if (readings.length >= 2) {
+        const prev = readings[readings.length - 2];
+        const dt = Math.max(1, last.t - prev.t);
+        const slope = (last.temp - prev.temp) / dt;
+        const estTs = Tc + slope / rates.kInt;
+        const envNow = getPhaseEnv(last.t, sched, cfg).env;
+        Ts = Math.max(Tc - 8, Math.min(Math.max(envNow, Tc + 20), estTs));
+      } else {
+        Ts = Tc;
+      }
+
+      // Also build baseline projected curve from startMin for visual comparison
+      let bTs = roast.fridgeTemp, bTc = roast.fridgeTemp;
+      for (let t = sched.startMin; t <= last.t; t++) {
+        curve.push({ t, proj: bTc });
+        const ph = getPhaseEnv(t, sched, cfg);
+        const kExt = ph.mode === "hot" ? rates.kExtHot : (ph.mode === "rest" ? rates.kExtRest : rates.kExtLower);
+        const dTs = kExt * (ph.env - bTs) - rates.kInt * (bTs - bTc);
+        const dTc = rates.kInt * (bTs - bTc);
+        bTs += dTs; bTc += dTc;
+      }
+    }
+
+    // 2. Forward simulate from simStart to serveMin
+    for (let t = simStart; t <= sched.serveMin; t++) {
+      if (readings.length === 0 || t > simStart) {
+        curve.push({ t, proj: Tc });
+      } else if (curve.length > 0) {
+        curve[curve.length - 1].proj = Tc;
+      }
+      if (t < sched.serveMin) {
+        const ph = getPhaseEnv(t, sched, cfg);
+        const kExt = ph.mode === "hot" ? rates.kExtHot : (ph.mode === "rest" ? rates.kExtRest : rates.kExtLower);
+        const dTs = kExt * (ph.env - Ts) - rates.kInt * (Ts - Tc);
+        const dTc = rates.kInt * (Ts - Tc);
+        const nextTc = Tc + dTc;
+        eqTotal += rateFactor((Tc + nextTc) / 2, cfg.eaKJ);
+        Ts += dTs;
+        Tc = nextTc;
+      }
+    }
+
+    return {
+      curve,
+      eqActual,
+      eqTotal,
+      convActual: convFromEqMin(eqActual, roast.t12),
+      convTotal:  convFromEqMin(eqTotal, roast.t12),
+      peakTemp:   Math.max(...curve.map(p => p.proj), ...(readings.map(r => r.temp)))
+    };
+  }
+
+  /**
+   * Backward solver: binary-search lower-oven duration to hit targetConv at serveMin
+   */
+  function solveBackward(params) {
+    let lo = 15, hi = 600; // lower oven duration in minutes
+    let bestSched = null, bestSim = null;
+
+    for (let iter = 0; iter < 18; iter++) {
+      const mid = (lo + hi) / 2;
+      const restMin  = params.serveMin - params.restDur;
+      const crispMin = restMin - params.crispDur;
+      const lowerMin = crispMin - Math.round(mid);
+      const startMin = lowerMin - params.blastDur;
+
+      const sched = {
+        startMin, lowerMin, openMin: null, boostMin: null, crispMin, restMin, serveMin: params.serveMin
+      };
+      const sim = simulateRoast({
+        weight: params.weight, t12: params.t12, fridgeTemp: params.fridgeTemp, sched, readings: []
+      });
+      bestSched = sched;
+      bestSim = sim;
+
+      if (sim.convTotal < params.targetConv) lo = mid;
+      else hi = mid;
+    }
+    return { sched: bestSched, sim: bestSim };
+  }
+
+  /**
+   * Regularised live fit for lower-oven wrapped plateau (Teq) & rate multiplier
+   */
+  function fitLiveOven(roast) {
+    const sched = roast.sched;
+    const pts = (roast.readings || [])
+      .filter(r => r.t >= sched.lowerMin + 15 && r.t < (sched.openMin ?? sched.crispMin) && r.t < (sched.boostMin ?? sched.crispMin))
+      .sort((a, b) => a.t - b.t);
+
+    if (pts.length < 2) return { teqWrap: settings.teqWrap, kMult: 1.0, fitted: false };
+
+    let bestLoss = Infinity;
+    let bestTeq = settings.teqWrap;
+    let bestK = 1.0;
+
+    const p0 = pts[0];
+    const baseK = 0.0224 * Math.pow(1.7 / Math.max(0.5, roast.weight), 0.55);
+
+    for (let teq = 76; teq <= 96; teq += 0.5) {
+      if (teq <= pts[pts.length - 1].temp + 0.3) continue;
+      for (let km = 0.75; km <= 1.35; km += 0.05) {
+        const k = baseK * km;
+        let sse = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const dt = pts[i].t - p0.t;
+          const pred = teq - (teq - p0.temp) * Math.exp(-k * dt);
+          const err = pred - pts[i].temp;
+          sse += err * err;
+        }
+        // Mild Bayesian prior toward calibrated defaults (prevents wild swings on 2 points)
+        const prior = 0.02 * Math.pow(teq - settings.teqWrap, 2) + 1.5 * Math.pow(km - 1.0, 2);
+        const loss = sse + prior;
+        if (loss < bestLoss) {
+          bestLoss = loss;
+          bestTeq = teq;
+          bestK = km;
+        }
+      }
+    }
+    return { teqWrap: bestTeq, kMult: bestK, fitted: true };
+  }
+
+  /**
+   * Suggest automatic trim if live projection drifts >3% from target
+   */
+  function computeTrimSuggestion(roast, fit, currentSim) {
+    const diff = currentSim.convTotal - roast.targetConv;
+    const sched = roast.sched;
+    const lastT = roast.readings.length ? roast.readings[roast.readings.length - 1].t : nowMin();
+
+    if (Math.abs(diff) <= 3.0) {
+      return { type: "ok", text: `Tracking right on target (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}% goal). No trim needed.` };
+    }
+
+    // Running HOT -> try opening parchment early ("brake & skin-dry")
+    if (diff > 3.0 && sched.openMin === null && lastT < sched.crispMin - 15) {
+      let bestTime = null, bestErr = Math.abs(diff), bestConv = currentSim.convTotal;
+      const startSearch = Math.max(lastT, sched.lowerMin + 30);
+      for (let t = startSearch; t <= sched.crispMin - 15; t += 5) {
+        const testSim = simulateRoast(roast, fit, { ...sched, openMin: t });
+        const err = Math.abs(testSim.convTotal - roast.targetConv);
+        if (err < bestErr) { bestErr = err; bestTime = t; bestConv = testSim.convTotal; }
+      }
+      if (bestTime !== null) {
+        return {
+          type: "hot",
+          action: "open",
+          atMin: bestTime,
+          newConv: bestConv,
+          text: `Running hot (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}%). Open/fold back parchment at ${minToTime(bestTime)} to brake temp & pre-dry skin → lands at ~${bestConv.toFixed(0)}%.`
+        };
+      }
+    }
+
+    // Running COOL -> try wrapped top-oven boost before crisping
+    if (diff < -3.0 && sched.boostMin === null && lastT < sched.crispMin - 10) {
+      let bestTime = null, bestErr = Math.abs(diff), bestConv = currentSim.convTotal;
+      const earliest = Math.max(lastT, sched.crispMin - 30);
+      for (let t = earliest; t <= sched.crispMin - 10; t += 5) {
+        const testSim = simulateRoast(roast, fit, { ...sched, boostMin: t });
+        const err = Math.abs(testSim.convTotal - roast.targetConv);
+        if (err < bestErr) { bestErr = err; bestTime = t; bestConv = testSim.convTotal; }
+      }
+      if (bestTime !== null) {
+        return {
+          type: "warn",
+          action: "boost",
+          atMin: bestTime,
+          newConv: bestConv,
+          text: `Running cool (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}%). Move to top oven still wrapped at ${minToTime(bestTime)} before crisping → lifts finish to ~${bestConv.toFixed(0)}%.`
+        };
+      }
+    }
+
+    return {
+      type: diff > 0 ? "hot" : "warn",
+      text: diff > 0
+        ? `Projected slightly high (${currentSim.convTotal.toFixed(0)}%). Consider shortening final crisp by 5 min.`
+        : `Projected slightly low (${currentSim.convTotal.toFixed(0)}%). Consider extending rest or pushing serve time back 15–20 min.`
+    };
+  }
+
+  // ======================== RENDER: PLANNER ========================
+  const el = id => document.getElementById(id);
+
+  function getPlanParams() {
+    const birdKey = el("pBird").value;
+    const t12 = birdKey === "custom" ? (parseFloat(el("pCustomT12").value) || 2.5) : BIRDS[birdKey].t12;
+    return {
+      birdKey,
+      birdName: BIRDS[birdKey].name,
+      t12,
+      weight: parseFloat(el("pWeight").value) || 1.6,
+      targetConv: parseInt(el("pTarget").value, 10) || 55,
+      serveMin: timeToMin(el("pServe").value || "19:00"),
+      fridgeTemp: parseFloat(el("pFridge").value) || 6,
+      blastDur: parseInt(el("pBlast").value, 10) || 30,
+      crispDur: parseInt(el("pCrisp").value, 10) || 15,
+      restDur:  parseInt(el("pRest").value, 10) || 15
+    };
+  }
+
+  function updatePlanner() {
+    const params = getPlanParams();
+    el("pTargetVal").textContent = params.targetConv + "%";
+    el("pMouthfeel").textContent = mouthfeelText(params.targetConv);
+    el("customHalfLifeWrap").style.display = params.birdKey === "custom" ? "block" : "none";
+
+    const { sched, sim } = solveBackward(params);
+    el("planProjPill").textContent = `~${sim.convTotal.toFixed(0)}% (${(sim.eqTotal / 60).toFixed(1)}h eq)`;
+
+    const lowerDur = sched.crispMin - sched.lowerMin;
+    const items = [
+      { t: sched.startMin, lbl: "Into Top Oven (wrapped in parchment)", meta: `${params.blastDur}m blast` },
+      { t: sched.lowerMin, lbl: "Transfer to Lower Oven", meta: `${Math.floor(lowerDur/60)}h ${lowerDur%60}m slow` },
+      { t: sched.crispMin, lbl: "Unwrap, pat dry & Crisp (Top Oven)", meta: `${params.crispDur}m crisp` },
+      { t: sched.restMin,  lbl: "Out of oven to Rest", meta: `${params.restDur}m rest` },
+      { t: sched.serveMin, lbl: "Serve", meta: `Peak ~${sim.peakTemp.toFixed(0)}°C` }
+    ];
+
+    el("planTimeline").innerHTML = items.map(it => `
+      <li>
+        <span class="t-time">${minToTime(it.t)}</span>
+        <span class="t-label">${it.lbl}</span>
+        <span class="t-meta">${it.meta}</span>
+      </li>
+    `).join("");
+  }
+
+  // ======================== RENDER: LIVE VIEW & SVG CHART ========================
+  function renderChart(roast, sim) {
+    const W = 560, H = 230, padL = 36, padR = 12, padT = 14, padB = 28;
+    const sched = roast.sched;
+    const t0 = sched.startMin;
+    const t1 = sched.serveMin;
+    const span = Math.max(1, t1 - t0);
+    const x = t => padL + ((t - t0) / span) * (W - padL - padR);
+    const y = temp => padT + (1 - Math.max(0, Math.min(105, temp)) / 105) * (H - padT - padB);
+
+    // Phase background bands
+    const bands = [
+      { a: sched.startMin, b: sched.lowerMin, col: "rgba(200,109,45,0.12)" },
+      { a: sched.lowerMin, b: sched.openMin ?? sched.boostMin ?? sched.crispMin, col: "rgba(27,67,50,0.06)" }
+    ];
+    if (sched.openMin !== null) {
+      bands.push({ a: sched.openMin, b: sched.boostMin ?? sched.crispMin, col: "rgba(45,106,79,0.14)" });
+    }
+    if (sched.boostMin !== null) {
+      bands.push({ a: sched.boostMin, b: sched.crispMin, col: "rgba(200,109,45,0.16)" });
+    }
+    bands.push({ a: sched.crispMin, b: sched.restMin, col: "rgba(197,34,31,0.12)" });
+    bands.push({ a: sched.restMin, b: sched.serveMin, col: "rgba(98,107,101,0.09)" });
+
+    const bandsSvg = bands.map(b => {
+      const x1 = x(b.a), x2 = x(b.b);
+      return `<rect x="${x1.toFixed(1)}" y="${padT}" width="${Math.max(0, x2 - x1).toFixed(1)}" height="${H - padT - padB}" fill="${b.col}" />`;
+    }).join("");
+
+    // Horizontal grid lines (20, 40, 60, 80, 100°C)
+    const gridY = [20, 40, 60, 80, 100].map(temp => {
+      const yy = y(temp).toFixed(1);
+      const is80 = temp === 80;
+      return `
+        <line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="${is80 ? '#c86d2d' : '#e5e7e5'}" stroke-dasharray="${is80 ? '3,3' : ''}" stroke-width="1"/>
+        <text x="${padL - 5}" y="${Number(yy) + 3}" text-anchor="end" font-size="10" fill="${is80 ? '#c86d2d' : '#626b65'}">${temp}°</text>
+      `;
+    }).join("");
+
+    // X-axis ticks (every hour)
+    const firstHr = Math.ceil(t0 / 60) * 60;
+    let ticksX = "";
+    for (let t = firstHr; t <= t1; t += 60) {
+      const xx = x(t).toFixed(1);
+      ticksX += `
+        <line x1="${xx}" y1="${padT}" x2="${xx}" y2="${H - padB}" stroke="#eceeec" stroke-width="1"/>
+        <text x="${xx}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#626b65">${minToTime(t)}</text>
+      `;
+    }
+
+    // Projected curve
+    const projPath = sim.curve.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.proj).toFixed(1)}`).join(" ");
+
+    // Actual readings polyline + dots
+    const pts = (roast.readings || []).slice().sort((a, b) => a.t - b.t);
+    const actPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.t).toFixed(1)},${y(p.temp).toFixed(1)}`).join(" ");
+    const dots = pts.map(p => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.temp).toFixed(1)}" r="4" fill="#c86d2d" stroke="#fff" stroke-width="1.5"/>`).join("");
+
+    el("liveChartWrap").innerHTML = `
+      <svg class="chart" viewBox="0 0 ${W} ${H}">
+        ${bandsSvg}
+        ${ticksX}
+        ${gridY}
+        <path d="${projPath}" fill="none" stroke="#1b4332" stroke-width="2.2" stroke-dasharray="5,4"/>
+        ${pts.length > 1 ? `<path d="${actPath}" fill="none" stroke="#c86d2d" stroke-width="2.6"/>` : ""}
+        ${dots}
+      </svg>
+    `;
+  }
+
+  function renderLive() {
+    if (!activeRoast) {
+      el("noActiveWrap").style.display = "block";
+      el("activeWrap").style.display = "none";
+      el("hdrStatus").textContent = "Collagen Hydrolysis Planner";
+      el("hdrBadge").textContent = "Ready";
+      return;
+    }
+
+    el("noActiveWrap").style.display = "none";
+    el("activeWrap").style.display = "block";
+
+    const fit = fitLiveOven(activeRoast);
+    const sim = simulateRoast(activeRoast, fit);
+    const sched = activeRoast.sched;
+
+    el("hdrStatus").textContent = `${activeRoast.weight}kg ${activeRoast.birdName} · Serve ${minToTime(sched.serveMin)}`;
+    el("hdrBadge").textContent = `Goal ${activeRoast.targetConv}%`;
+
+    // KPIs
+    el("kpiBanked").textContent = `${sim.convActual.toFixed(0)}%`;
+    el("kpiBankedEq").textContent = `${Math.round(sim.eqActual)}m @ 80°C`;
+    el("kpiProj").textContent = `${sim.convTotal.toFixed(0)}%`;
+    el("kpiTeq").textContent = `${fit.teqWrap.toFixed(1)}°`;
+    el("kpiTeqLbl").textContent = fit.fitted ? "Fitted Plateau" : "Default Plateau";
+
+    // Next action banner
+    const now = nowMin();
+    const milestones = [
+      { t: sched.startMin, lbl: "Put bird into Top Oven (wrapped)" },
+      { t: sched.lowerMin, lbl: "Transfer to Lower Oven" },
+      ...(sched.openMin !== null ? [{ t: sched.openMin, lbl: "Open / fold back parchment (Brake & Dry)" }] : []),
+      ...(sched.boostMin !== null ? [{ t: sched.boostMin, lbl: "Move to Top Oven (still wrapped)" }] : []),
+      { t: sched.crispMin, lbl: "Unwrap, pat dry & Crisp in Top Oven" },
+      { t: sched.restMin,  lbl: "Remove from oven to Rest" },
+      { t: sched.serveMin, lbl: "Serve!" }
+    ];
+    const next = milestones.find(m => m.t >= now) || milestones[milestones.length - 1];
+    const minsLeft = next.t - now;
+    el("nextActionBanner").innerHTML = `
+      <strong>Next: ${next.lbl} at ${minToTime(next.t)}</strong>
+      ${minsLeft > 0 ? `In ${Math.floor(minsLeft/60) ? Math.floor(minsLeft/60) + "h " : ""}${minsLeft % 60} min` : "Ready now!"}
+    `;
+
+    // Trim Advisor
+    const trim = computeTrimSuggestion(activeRoast, fit, sim);
+    const tb = el("trimBanner");
+    tb.style.display = "block";
+    tb.className = `banner banner-${trim.type}`;
+    tb.innerHTML = `
+      <strong>Trim Advisor</strong>
+      <div>${trim.text}</div>
+      ${trim.action ? `<button class="btn btn-primary btn-sm" style="margin-top:8px;" id="btnApplyTrim">Apply Trim (${minToTime(trim.atMin)})</button>` : ""}
+    `;
+    if (trim.action) {
+      el("btnApplyTrim").onclick = () => {
+        if (trim.action === "open") activeRoast.sched.openMin = trim.atMin;
+        if (trim.action === "boost") activeRoast.sched.boostMin = trim.atMin;
+        saveJSON(STORAGE_KEYS.active, activeRoast);
+        renderLive();
+      };
+    }
+
+    // Chart
+    renderChart(activeRoast, sim);
+
+    // Readings list
+    const pts = (activeRoast.readings || []).slice().sort((a, b) => b.t - a.t);
+    el("readingsList").innerHTML = pts.length === 0
+      ? `<div style="padding:10px 0; color:var(--muted); font-size:0.84rem;">No readings logged yet.</div>`
+      : pts.map(p => `
+          <div class="reading-item">
+            <span><strong>${minToTime(p.t)}</strong> — ${p.temp.toFixed(1)}°C</span>
+            <span style="color:var(--muted);">${rateFactor(p.temp).toFixed(2)}× rate
+              <button class="del-btn" data-del="${p.id}" title="Delete">&times;</button>
+            </span>
+          </div>
+        `).join("");
+
+    document.querySelectorAll("[data-del]").forEach(btn => {
+      btn.onclick = () => {
+        activeRoast.readings = activeRoast.readings.filter(r => String(r.id) !== btn.dataset.del);
+        saveJSON(STORAGE_KEYS.active, activeRoast);
+        renderLive();
+      };
+    });
+
+    // Phase editor
+    const fields = [
+      { key: "startMin", lbl: "Start (Top Oven)" },
+      { key: "lowerMin", lbl: "Move to Lower Oven" },
+      ...(sched.openMin !== null ? [{ key: "openMin", lbl: "Open Parchment (Brake)" }] : []),
+      ...(sched.boostMin !== null ? [{ key: "boostMin", lbl: "Wrapped Top Boost" }] : []),
+      { key: "crispMin", lbl: "Unwrap & Crisp" },
+      { key: "restMin",  lbl: "Out to Rest" },
+      { key: "serveMin", lbl: "Serve Time" }
+    ];
+    el("phaseEditor").innerHTML = fields.map(f => `
+      <div class="phase-edit">
+        <span>${f.lbl}</span>
+        <input type="time" data-phase="${f.key}" value="${minToTime(sched[f.key])}" />
+      </div>
+    `).join("");
+
+    document.querySelectorAll("[data-phase]").forEach(inp => {
+      inp.onchange = () => {
+        activeRoast.sched[inp.dataset.phase] = timeToMin(inp.value);
+        saveJSON(STORAGE_KEYS.active, activeRoast);
+        renderLive();
+      };
+    });
+
+    el("btnToggleOpen").textContent = sched.openMin === null ? "Add Parchment Open" : "Remove Parchment Open";
+    el("btnToggleBoost").textContent = sched.boostMin === null ? "Add Wrapped Boost" : "Remove Wrapped Boost";
+
+    // Pre-fill log time with current clock
+    if (!el("logTime").value) el("logTime").value = minToTime(nowMin());
+  }
+
+  // ======================== RENDER: SETTINGS & HISTORY ========================
+  function renderSettings() {
+    el("sTeqWrap").value = settings.teqWrap;
+    el("sTeqOpen").value = settings.teqOpen;
+    el("sHotWrap").value = settings.hotWrap;
+    el("sHotCrisp").value = settings.hotCrisp;
+    el("sEa").value = settings.eaKJ;
+
+    el("historyList").innerHTML = history.length === 0
+      ? `<p style="color:var(--muted); font-size:0.86rem; margin:4px 0;">No saved roasts yet.</p>`
+      : history.slice().reverse().map(h => `
+          <div class="history-item">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${h.date} · ${h.weight}kg ${h.birdName}</strong>
+              <span class="pill pill-ok">${h.finalConv.toFixed(0)}%</span>
+            </div>
+            <div style="color:var(--muted); font-size:0.78rem; margin-top:2px;">
+              Target ${h.targetConv}% · ${(h.finalEq / 60).toFixed(1)}h eq @ 80°C · ${h.readings.length} readings
+            </div>
+            ${h.notes ? `<div style="margin-top:4px;">“${h.notes}”</div>` : ""}
+          </div>
+        `).join("");
+  }
+
+  // ======================== NAVIGATION & EVENTS ========================
+  window.switchTab = function(tab) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    el("view-" + tab).classList.add("active");
+    document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+    if (tab === "live") { el("logTime").value = minToTime(nowMin()); renderLive(); }
+    if (tab === "settings") renderSettings();
+  };
+
+  document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+  ["pBird", "pWeight", "pCustomT12", "pTarget", "pServe", "pFridge", "pBlast", "pCrisp", "pRest"].forEach(id => {
+    el(id).addEventListener("input", () => {
+      if (id === "pBird") {
+        const b = BIRDS[el("pBird").value];
+        if (b) el("pCrisp").value = b.defaultCrisp;
+      }
+      updatePlanner();
+    });
+  });
+
+  el("btnStartRoast").onclick = () => {
+    const params = getPlanParams();
+    const { sched } = solveBackward(params);
+    activeRoast = {
+      id: Date.now(),
+      date: new Date().toISOString().slice(0, 10),
+      ...params,
+      sched,
+      readings: []
+    };
+    saveJSON(STORAGE_KEYS.active, activeRoast);
+    switchTab("live");
+  };
+
+  el("btnAddLog").onclick = () => {
+    if (!activeRoast) return;
+    const tStr = el("logTime").value || minToTime(nowMin());
+    const temp = parseFloat(el("logTemp").value);
+    if (isNaN(temp) || temp < 0 || temp > 130) return;
+    activeRoast.readings.push({ id: Date.now(), t: timeToMin(tStr), temp });
+    saveJSON(STORAGE_KEYS.active, activeRoast);
+    el("logTemp").value = "";
+    el("logTime").value = minToTime(nowMin());
+    renderLive();
+  };
+
+  el("btnToggleOpen").onclick = () => {
+    if (!activeRoast) return;
+    const s = activeRoast.sched;
+    s.openMin = s.openMin === null ? Math.max(s.lowerMin + 30, s.crispMin - 45) : null;
+    saveJSON(STORAGE_KEYS.active, activeRoast);
+    renderLive();
+  };
+
+  el("btnToggleBoost").onclick = () => {
+    if (!activeRoast) return;
+    const s = activeRoast.sched;
+    s.boostMin = s.boostMin === null ? Math.max(s.lowerMin + 30, s.crispMin - 15) : null;
+    saveJSON(STORAGE_KEYS.active, activeRoast);
+    renderLive();
+  };
+
+  el("btnSaveRoast").onclick = () => {
+    if (!activeRoast) return;
+    const fit = fitLiveOven(activeRoast);
+    const sim = simulateRoast(activeRoast, fit);
+    history.push({
+      date: activeRoast.date,
+      birdName: activeRoast.birdName,
+      weight: activeRoast.weight,
+      targetConv: activeRoast.targetConv,
+      finalConv: sim.convTotal,
+      finalEq: sim.eqTotal,
+      notes: el("finishNotes").value.trim(),
+      readings: activeRoast.readings
+    });
+    saveJSON(STORAGE_KEYS.history, history);
+    activeRoast = null;
+    saveJSON(STORAGE_KEYS.active, null);
+    el("finishNotes").value = "";
+    switchTab("settings");
+  };
+
+  el("btnDiscardRoast").onclick = () => {
+    if (confirm("Discard current active roast?")) {
+      activeRoast = null;
+      saveJSON(STORAGE_KEYS.active, null);
+      renderLive();
+    }
+  };
+
+  el("btnSaveSettings").onclick = () => {
+    settings = {
+      teqWrap:  parseFloat(el("sTeqWrap").value) || 86.5,
+      teqOpen:  parseFloat(el("sTeqOpen").value) || 80.5,
+      hotWrap:  parseFloat(el("sHotWrap").value) || 102,
+      hotCrisp: parseFloat(el("sHotCrisp").value) || 114,
+      eaKJ:     parseFloat(el("sEa").value) || 110
+    };
+    saveJSON(STORAGE_KEYS.settings, settings);
+    updatePlanner();
+    alert("Calibration saved.");
+  };
+
+  el("btnResetSettings").onclick = () => {
+    settings = { ...DEFAULT_SETTINGS };
+    saveJSON(STORAGE_KEYS.settings, settings);
+    renderSettings();
+    updatePlanner();
+  };
+
+  el("btnExportCsv").onclick = () => {
+    const rows = [["Date","Bird","Weight_kg","Target_%","Final_%","EqMin_80C","Notes"]];
+    history.forEach(h => rows.push([h.date, h.birdName, h.weight, h.targetConv, h.finalConv.toFixed(1), Math.round(h.finalEq), `"${(h.notes||"").replace(/"/g,'""')}"`]));
+    const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "aga-roast-history.csv";
+    a.click();
+  };
+
+  // Register Service Worker only over HTTP(S) so local file:// testing works cleanly
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  // Initial render
+  updatePlanner();
+  if (activeRoast) switchTab("live");
+})();
+</script>
+</body>
+</html>
