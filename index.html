@@ -90,7 +90,6 @@
     .chart-wrap { width: 100%; overflow: hidden; }
     svg.chart { width: 100%; height: auto; display: block; }
 
-    /* Conversion progress bar inside graph card */
     .conv-bar-wrap { margin-top: 8px; }
     .conv-bar-labels {
       display: flex;
@@ -135,6 +134,24 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .label-row label { margin-bottom: 0; }
+    .now-btn {
+      background: #edf3ef;
+      color: var(--primary);
+      border: 1px solid #c7dad0;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+    .now-btn:active { background: #d8e8df; }
     input, select, textarea {
       width: 100%;
       padding: 9px 10px;
@@ -349,7 +366,7 @@
             <select id="pBird">
               <option value="broiler">Standard Chicken (t½ 1.75h)</option>
               <option value="freerange" selected>Free-Range Chicken (t½ 2.25h)</option>
-              <option value="organic">Organic / Slow Chicken (t½ 3.0h)</option>
+              <option value="organic">Organic / Slow Chicken (t½ 2.4h)</option>
               <option value="duck">Duck (t½ 3.5h)</option>
               <option value="custom">Custom Half-Life</option>
             </select>
@@ -451,7 +468,10 @@
           <h2>Log Thermocouple Reading</h2>
           <div class="log-row">
             <div>
-              <label for="logTime">Time</label>
+              <div class="label-row">
+                <label for="logTime">Time</label>
+                <button type="button" class="now-btn" id="btnNowTime">Now</button>
+              </div>
               <input id="logTime" type="time" />
             </div>
             <div>
@@ -544,7 +564,7 @@
   const BIRDS = {
     broiler:   { name: "Standard Chicken",   t12: 1.75, defaultCrisp: 15 },
     freerange: { name: "Free-Range Chicken", t12: 2.25, defaultCrisp: 15 },
-    organic:   { name: "Organic Chicken",    t12: 3.00, defaultCrisp: 15 },
+    organic:   { name: "Organic Chicken",    t12: 2.40, defaultCrisp: 15 },
     duck:      { name: "Duck",               t12: 3.50, defaultCrisp: 25 },
     custom:    { name: "Custom Bird",        t12: 2.50, defaultCrisp: 15 }
   };
@@ -552,7 +572,7 @@
   const DEFAULT_SETTINGS = {
     teqWrap: 86.5,
     teqOpen: 80.5,
-    hotWrap: 102,
+    hotWrap: 96,
     hotCrisp: 114,
     eaKJ: 110
   };
@@ -567,6 +587,7 @@
   let activeRoast = loadJSON(STORAGE_KEYS.active, null);
   let history = loadJSON(STORAGE_KEYS.history, []);
   let currentTab = "plan";
+  let timeManuallyEdited = false;
 
   const el = id => document.getElementById(id);
 
@@ -588,6 +609,9 @@
   function nowMin() {
     const d = new Date();
     return d.getHours() * 60 + d.getMinutes();
+  }
+  function syncLogTimeIfAuto() {
+    if (!timeManuallyEdited) el("logTime").value = minToTime(nowMin());
   }
   function mouthfeelText(pct) {
     if (pct < 25) return "Quick-roasted: firm, springy bite; clings tightly to bone.";
@@ -612,17 +636,17 @@
   function getThermalRates(weightKg, kMult = 1.0) {
     const scale = Math.pow(1.7 / Math.max(0.5, weightKg), 0.55) * kMult;
     return {
-      kExtLower: 0.065 * scale,
-      kExtHot:   0.085 * scale,
+      kExtLower: 0.100 * scale,
+      kExtHot:   0.055 * scale,
       kExtRest:  0.014 * scale,
-      kInt:      0.048 * scale
+      kInt:      0.032 * scale
     };
   }
 
   function getPhaseEnv(t, sched, cfg) {
     if (t < sched.lowerMin) return { env: cfg.hotWrap, mode: "hot" };
     if (sched.boostMin !== null && t >= sched.boostMin && t < sched.crispMin) {
-      return { env: cfg.hotWrap + 4, mode: "hot" };
+      return { env: cfg.hotWrap + 8, mode: "hot" };
     }
     if (t < sched.crispMin) {
       if (sched.openMin !== null && t >= sched.openMin) {
@@ -778,34 +802,48 @@
       return { type: "ok", text: `Tracking right on target (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}% goal). No trim needed.` };
     }
 
-    if (diff > 3.0 && sched.openMin === null && lastT < sched.crispMin - 15) {
+    // Running HOT -> add or move Parchment Open earlier
+    if (diff > 3.0 && lastT < sched.crispMin - 15) {
+      const latestOpen = sched.openMin !== null ? sched.openMin - 5 : sched.crispMin - 15;
+      const earliestOpen = Math.max(lastT, sched.lowerMin + 30);
       let bestTime = null, bestErr = Math.abs(diff), bestConv = currentSim.convTotal;
-      const startSearch = Math.max(lastT, sched.lowerMin + 30);
-      for (let t = startSearch; t <= sched.crispMin - 15; t += 5) {
+
+      for (let t = earliestOpen; t <= latestOpen; t += 5) {
         const testSim = simulateRoast(roast, fit, { ...sched, openMin: t });
         const err = Math.abs(testSim.convTotal - roast.targetConv);
-        if (err < bestErr) { bestErr = err; bestTime = t; bestConv = testSim.convTotal; }
+        if (err < bestErr - 0.5) { bestErr = err; bestTime = t; bestConv = testSim.convTotal; }
       }
       if (bestTime !== null) {
+        const verb = sched.openMin === null
+          ? `Open/fold back parchment at ${minToTime(bestTime)} to brake temp & pre-dry skin`
+          : `Move parchment open earlier to ${minToTime(bestTime)} (currently ${minToTime(sched.openMin)})`;
         return {
           type: "hot", action: "open", atMin: bestTime, newConv: bestConv,
-          text: `Running hot (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}%). Open/fold back parchment at ${minToTime(bestTime)} to brake temp & pre-dry skin → lands at ~${bestConv.toFixed(0)}%.`
+          btnLabel: sched.openMin === null ? `Apply Trim (${minToTime(bestTime)})` : `Move Open to ${minToTime(bestTime)}`,
+          text: `Running hot (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}%). ${verb} → lands at ~${bestConv.toFixed(0)}%.`
         };
       }
     }
 
-    if (diff < -3.0 && sched.boostMin === null && lastT < sched.crispMin - 10) {
+    // Running COOL -> add or move Wrapped Boost earlier
+    if (diff < -3.0 && lastT < sched.crispMin - 10) {
+      const latestBoost = sched.boostMin !== null ? sched.boostMin - 5 : sched.crispMin - 10;
+      const earliestBoost = Math.max(lastT, sched.lowerMin + 20, sched.crispMin - 45);
       let bestTime = null, bestErr = Math.abs(diff), bestConv = currentSim.convTotal;
-      const earliest = Math.max(lastT, sched.crispMin - 30);
-      for (let t = earliest; t <= sched.crispMin - 10; t += 5) {
+
+      for (let t = earliestBoost; t <= latestBoost; t += 5) {
         const testSim = simulateRoast(roast, fit, { ...sched, boostMin: t });
         const err = Math.abs(testSim.convTotal - roast.targetConv);
-        if (err < bestErr) { bestErr = err; bestTime = t; bestConv = testSim.convTotal; }
+        if (err < bestErr - 0.5) { bestErr = err; bestTime = t; bestConv = testSim.convTotal; }
       }
       if (bestTime !== null) {
+        const verb = sched.boostMin === null
+          ? `Move to top oven still wrapped at ${minToTime(bestTime)} before crisping`
+          : `Move wrapped boost earlier to ${minToTime(bestTime)} (currently ${minToTime(sched.boostMin)})`;
         return {
           type: "warn", action: "boost", atMin: bestTime, newConv: bestConv,
-          text: `Running cool (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}%). Move to top oven still wrapped at ${minToTime(bestTime)} before crisping → lifts finish to ~${bestConv.toFixed(0)}%.`
+          btnLabel: sched.boostMin === null ? `Apply Trim (${minToTime(bestTime)})` : `Move Boost to ${minToTime(bestTime)}`,
+          text: `Running cool (${currentSim.convTotal.toFixed(0)}% vs ${roast.targetConv}%). ${verb} → lifts finish to ~${bestConv.toFixed(0)}%.`
         };
       }
     }
@@ -814,13 +852,13 @@
       type: diff > 0 ? "hot" : "warn",
       text: diff > 0
         ? `Projected slightly high (${currentSim.convTotal.toFixed(0)}%). Consider shortening final crisp by 5 min.`
-        : `Projected slightly low (${currentSim.convTotal.toFixed(0)}%). Consider pushing serve time back 15–20 min.`
+        : `Projected slightly low (${currentSim.convTotal.toFixed(0)}%). Consider extending crisp or pushing serve time back 15–20 min.`
     };
   }
 
   // ======================== SHARED TOP GRAPH RENDERER ========================
   function renderTopGraph(roastObj, sim, isLive) {
-    const W = 560, H = 205, padL = 34, padR = 10, padT = 12, padB = 24;
+    const W = 560, H = 205, padL = 34, padR = 22, padT = 12, padB = 24;
     const sched = roastObj.sched;
     const t0 = sched.startMin;
     const t1 = sched.serveMin;
@@ -865,7 +903,6 @@
       `;
     }
 
-    // Optional "Now" vertical marker in live mode
     let nowSvg = "";
     if (isLive) {
       const n = nowMin();
@@ -892,7 +929,6 @@
       </svg>
     `;
 
-    // Graph header & conversion bar
     el("graphTitle").textContent = isLive
       ? `Live: ${roastObj.weight}kg ${roastObj.birdName}`
       : `Plan Preview: ${roastObj.weight}kg ${roastObj.birdName}`;
@@ -1018,7 +1054,7 @@
     tb.innerHTML = `
       <strong>Trim Advisor</strong>
       <div>${trim.text}</div>
-      ${trim.action ? `<button class="btn btn-primary btn-sm" style="margin-top:8px;" id="btnApplyTrim">Apply Trim (${minToTime(trim.atMin)})</button>` : ""}
+      ${trim.action ? `<button class="btn btn-primary btn-sm" style="margin-top:8px;" id="btnApplyTrim">${trim.btnLabel}</button>` : ""}
     `;
     if (trim.action) {
       el("btnApplyTrim").onclick = () => {
@@ -1032,14 +1068,19 @@
     const pts = (activeRoast.readings || []).slice().sort((a, b) => b.t - a.t);
     el("readingsList").innerHTML = pts.length === 0
       ? `<div style="padding:10px 0; color:var(--muted); font-size:0.84rem;">No readings logged yet.</div>`
-      : pts.map(p => `
-          <div class="reading-item">
-            <span><strong>${minToTime(p.t)}</strong> — ${p.temp.toFixed(1)}°C</span>
-            <span style="color:var(--muted);">${rateFactor(p.temp).toFixed(2)}× rate
-              <button class="del-btn" data-del="${p.id}" title="Delete">&times;</button>
-            </span>
-          </div>
-        `).join("");
+      : pts.map(p => {
+          const rateTxt = p.temp < 55
+            ? `warming (&lt;55°)`
+            : `${rateFactor(p.temp).toFixed(2)}× rate`;
+          return `
+            <div class="reading-item">
+              <span><strong>${minToTime(p.t)}</strong> — ${p.temp.toFixed(1)}°C</span>
+              <span style="color:var(--muted);">${rateTxt}
+                <button class="del-btn" data-del="${p.id}" title="Delete">&times;</button>
+              </span>
+            </div>
+          `;
+        }).join("");
 
     document.querySelectorAll("[data-del]").forEach(btn => {
       btn.onclick = () => {
@@ -1075,7 +1116,7 @@
 
     el("btnToggleOpen").textContent = sched.openMin === null ? "Add Parchment Open" : "Remove Parchment Open";
     el("btnToggleBoost").textContent = sched.boostMin === null ? "Add Wrapped Boost" : "Remove Wrapped Boost";
-    if (!el("logTime").value) el("logTime").value = minToTime(nowMin());
+    syncLogTimeIfAuto();
   }
 
   // ======================== SETTINGS & HISTORY ========================
@@ -1090,18 +1131,23 @@
 
     el("historyList").innerHTML = history.length === 0
       ? `<p style="color:var(--muted); font-size:0.85rem; margin:4px 0;">No saved roasts yet.</p>`
-      : history.slice().reverse().map(h => `
-          <div class="history-item">
-            <div style="display:flex; justify-content:space-between;">
-              <strong>${h.date} · ${h.weight}kg ${h.birdName}</strong>
-              <span class="pill pill-ok">${h.finalConv.toFixed(0)}%</span>
+      : history.slice().reverse().map(h => {
+          const extra = [];
+          if (h.fittedTeq != null) extra.push(`Plateau ${h.fittedTeq.toFixed(1)}°C`);
+          if (h.peakTemp != null) extra.push(`Peak ${h.peakTemp.toFixed(0)}°C`);
+          return `
+            <div class="history-item">
+              <div style="display:flex; justify-content:space-between;">
+                <strong>${h.date} · ${h.weight}kg ${h.birdName}</strong>
+                <span class="pill pill-ok">${h.finalConv.toFixed(0)}%</span>
+              </div>
+              <div style="color:var(--muted); font-size:0.78rem; margin-top:2px;">
+                Target ${h.targetConv}% · ${(h.finalEq / 60).toFixed(1)}h eq @ 80°C${extra.length ? " · " + extra.join(" · ") : ""}
+              </div>
+              ${h.notes ? `<div style="margin-top:4px;">“${h.notes}”</div>` : ""}
             </div>
-            <div style="color:var(--muted); font-size:0.78rem; margin-top:2px;">
-              Target ${h.targetConv}% · ${(h.finalEq / 60).toFixed(1)}h eq @ 80°C · ${h.readings.length} readings
-            </div>
-            ${h.notes ? `<div style="margin-top:4px;">“${h.notes}”</div>` : ""}
-          </div>
-        `).join("");
+          `;
+        }).join("");
   }
 
   // ======================== NAVIGATION & EVENTS ========================
@@ -1117,6 +1163,7 @@
       readings: []
     };
     saveJSON(STORAGE_KEYS.active, activeRoast);
+    timeManuallyEdited = false;
     switchTab("live");
   }
 
@@ -1127,11 +1174,10 @@
     el("view-" + tab).classList.add("active");
     document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
 
-    // Show top graph on Plan & Live; hide on Settings
     el("graphCard").style.display = (tab === "settings") ? "none" : "block";
 
     if (tab === "plan") updatePlanner();
-    if (tab === "live") { el("logTime").value = minToTime(nowMin()); renderLive(); }
+    if (tab === "live") { timeManuallyEdited = false; syncLogTimeIfAuto(); renderLive(); }
     if (tab === "settings") renderSettings();
   };
 
@@ -1150,6 +1196,26 @@
   el("btnStartRoast").onclick = startNewRoastFromPlan;
   el("btnStartFromLive").onclick = startNewRoastFromPlan;
 
+  el("logTime").addEventListener("input", () => { timeManuallyEdited = true; });
+  el("btnNowTime").onclick = () => {
+    timeManuallyEdited = false;
+    el("logTime").value = minToTime(nowMin());
+  };
+  el("logTemp").addEventListener("focus", syncLogTimeIfAuto);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && currentTab === "live") {
+      syncLogTimeIfAuto();
+      if (activeRoast) renderLive();
+    }
+  });
+  setInterval(() => {
+    if (!document.hidden && currentTab === "live") {
+      syncLogTimeIfAuto();
+      if (activeRoast) renderLive();
+    }
+  }, 30000);
+
   el("btnAddLog").onclick = () => {
     if (!activeRoast) return;
     const tStr = el("logTime").value || minToTime(nowMin());
@@ -1158,6 +1224,7 @@
     activeRoast.readings.push({ id: Date.now(), t: timeToMin(tStr), temp });
     saveJSON(STORAGE_KEYS.active, activeRoast);
     el("logTemp").value = "";
+    timeManuallyEdited = false;
     el("logTime").value = minToTime(nowMin());
     renderLive();
   };
@@ -1189,6 +1256,8 @@
       targetConv: activeRoast.targetConv,
       finalConv: sim.convTotal,
       finalEq: sim.eqTotal,
+      fittedTeq: fit.teqWrap,
+      peakTemp: sim.peakTemp,
       notes: el("finishNotes").value.trim(),
       readings: activeRoast.readings
     });
@@ -1211,7 +1280,7 @@
     settings = {
       teqWrap:  parseFloat(el("sTeqWrap").value) || 86.5,
       teqOpen:  parseFloat(el("sTeqOpen").value) || 80.5,
-      hotWrap:  parseFloat(el("sHotWrap").value) || 102,
+      hotWrap:  parseFloat(el("sHotWrap").value) || 96,
       hotCrisp: parseFloat(el("sHotCrisp").value) || 114,
       eaKJ:     parseFloat(el("sEa").value) || 110
     };
@@ -1228,8 +1297,18 @@
   };
 
   el("btnExportCsv").onclick = () => {
-    const rows = [["Date","Bird","Weight_kg","Target_%","Final_%","EqMin_80C","Notes"]];
-    history.forEach(h => rows.push([h.date, h.birdName, h.weight, h.targetConv, h.finalConv.toFixed(1), Math.round(h.finalEq), `"${(h.notes||"").replace(/"/g,'""')}"`]));
+    const rows = [["Date","Bird","Weight_kg","Target_%","Final_%","EqMin_80C","FittedPlateau_C","PeakTemp_C","Notes"]];
+    history.forEach(h => rows.push([
+      h.date,
+      h.birdName,
+      h.weight,
+      h.targetConv,
+      h.finalConv.toFixed(1),
+      Math.round(h.finalEq),
+      h.fittedTeq != null ? h.fittedTeq.toFixed(1) : "",
+      h.peakTemp != null ? h.peakTemp.toFixed(1) : "",
+      `"${(h.notes || "").replace(/"/g, '""')}"`
+    ]));
     const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -1241,7 +1320,6 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
-  // Initial render
   if (activeRoast) switchTab("live");
   else switchTab("plan");
 })();
